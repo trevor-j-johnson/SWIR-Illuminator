@@ -22,7 +22,7 @@ class Screen:
             self.lcd, x, y, w, h,
             app.LIGHT_GRAY if color is None else color,
             text=text,
-            text_color=app.SLATE_BLUE if text_color is None else text_color
+            text_color=app.DARK_SLATE_BLUE if text_color is None else text_color
         )
 
     # Functions called by engine
