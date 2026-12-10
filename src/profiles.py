@@ -2,8 +2,6 @@ import asyncio
 import neopixel
 from machine import Pin, PWM
 
-# TODO: Make these asynchronous
-
 # Neat trick to set compile-time conditionals
 _EXTERNAL_LEDS = const(False)
 

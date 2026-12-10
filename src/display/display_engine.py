@@ -13,8 +13,6 @@ from display.screens.cam_view import CamViewScreen
 from display.screens.histogram import HistogramScreen
 from display.screens.profiles import ProfilesScreen, ProfileRunningScreen
 
-# TODO: Major - fix heap fragmentation issues
-
 # Breakout board uses:
 # 	Display:
 # 		sck_pin = 2
