@@ -7,7 +7,7 @@ import asyncio
 import gc
 
 from display.screens.home import HomeScreen
-from display.screens.led_ctrl import LedCtrlScreen
+from display.screens.led_ctrl import ColorLedCtrlScreen, SwirLedCtrlScreen
 from display.screens.pwm_ctrl import PwmCtrlScreen
 from display.screens.cam_view import CamViewScreen
 from display.screens.histogram import HistogramScreen
@@ -31,7 +31,7 @@ from display.screens.profiles import ProfilesScreen, ProfileRunningScreen
 
 _SCREENS = {
     "home": HomeScreen,
-    "led_ctrl": LedCtrlScreen,
+    "led_ctrl": SwirLedCtrlScreen,
     "pwm_ctrl": PwmCtrlScreen,
     "cam_view": CamViewScreen,
     "histogram": HistogramScreen,
@@ -104,13 +104,25 @@ class DisplayEngine:
         
         # Flush the touchscreen buffer
         self.debounce()
+
+        # SWIR parameters
+        self.SWIR_DUTY = 4456
         
         # Set up the LED states
         self.led_on = False         # TODO: Find a use for this
+        self.swir1200_led_on = False
+        self.swir1450_led_on = False
+        self.swir1650_led_on = False
         self.red_led_on = False
         self.green_led_on = False
         self.blue_led_on = False
         self.yellow_led_on = False
+
+        # TODO: Make these percents
+        # Store SWIR duty_u16 values
+        self.swir1200_duty = self.SWIR_DUTY
+        self.swir1450_duty = self.SWIR_DUTY
+        self.swir1650_duty = self.SWIR_DUTY
 
         # Store LED duty cycle percentages
         self.red_duty_percent = 100

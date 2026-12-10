@@ -5,16 +5,30 @@ from camera_view import cam_view
 import profiles
 import asyncio
 
-led_red = PWM(16, freq=100, duty_u16=0)
-led_blue = PWM(17, freq=100, duty_u16=0)
-led_yellow = PWM(18, freq=100, duty_u16=0)
-led_green = PWM(19, freq=100, duty_u16=0)
+SWIR_MODE = True
+SWIR_FREQ = 850
+
+# LED Setup
+if SWIR_MODE:
+    led_1200 = PWM(13, freq=SWIR_FREQ, duty_u16=0)
+    led_1450 = PWM(14, freq=SWIR_FREQ, duty_u16=0)
+    led_1650 = PWM(15, freq=SWIR_FREQ, duty_u16=0)
+else:
+    led_red = PWM(16, freq=100, duty_u16=0)
+    led_blue = PWM(17, freq=100, duty_u16=0)
+    led_yellow = PWM(18, freq=100, duty_u16=0)
+    led_green = PWM(19, freq=100, duty_u16=0)
 
 def all_leds_off():
-    led_red.duty_u16(0)
-    led_blue.duty_u16(0)
-    led_yellow.duty_u16(0)
-    led_green.duty_u16(0)
+    if SWIR_MODE:
+        led_1200.duty_u16(0)
+        led_1450.duty_u16(0)
+        led_1650.duty_u16(0)
+    else:
+        led_red.duty_u16(0)
+        led_blue.duty_u16(0)
+        led_yellow.duty_u16(0)
+        led_green.duty_u16(0)
 
 def led_duty(current_duty):
     duty_percent = (current_duty +25)
@@ -39,25 +53,41 @@ display = DisplayEngine(
 async def sync_leds():
     while True:
         if display.running_profile is None:
-            if display.red_led_on:
-                led_red.duty_u16(convert_duty(display.red_duty_percent))
-            else:
-                led_red.duty_u16(0)
+            if SWIR_MODE:
+                if display.swir1200_led_on:
+                    led_1200.duty_u16(display.swir1200_duty)
+                else:
+                    led_1200.duty_u16(0)
 
-            if display.blue_led_on:
-                led_blue.duty_u16(convert_duty(display.blue_duty_percent))
-            else:
-                led_blue.duty_u16(0)
-            
-            if display.yellow_led_on:
-                led_yellow.duty_u16(convert_duty(display.yellow_duty_percent))
-            else:
-                led_yellow.duty_u16(0)
+                if display.swir1450_led_on:
+                    led_1450.duty_u16(display.swir1450_duty)
+                else:
+                    led_1450.duty_u16(0)
 
-            if display.green_led_on:
-                led_green.duty_u16(convert_duty(display.green_duty_percent))
+                if display.swir1650_led_on:
+                    led_1650.duty_u16(display.swir1650_duty)
+                else:
+                    led_1650.duty_u16(0)
             else:
-                led_green.duty_u16(0)
+                if display.red_led_on:
+                    led_red.duty_u16(convert_duty(display.red_duty_percent))
+                else:
+                    led_red.duty_u16(0)
+
+                if display.blue_led_on:
+                    led_blue.duty_u16(convert_duty(display.blue_duty_percent))
+                else:
+                    led_blue.duty_u16(0)
+                
+                if display.yellow_led_on:
+                    led_yellow.duty_u16(convert_duty(display.yellow_duty_percent))
+                else:
+                    led_yellow.duty_u16(0)
+
+                if display.green_led_on:
+                    led_green.duty_u16(convert_duty(display.green_duty_percent))
+                else:
+                    led_green.duty_u16(0)
 
         await asyncio.sleep_ms(0)
 
