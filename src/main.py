@@ -2,17 +2,15 @@
 from machine import Pin, PWM
 from display.display_engine import DisplayEngine
 from camera_view import cam_view
+from swir_gate import SwirGate
 import profiles
 import asyncio
 
 SWIR_MODE = True
-SWIR_FREQ = 34
 
 # LED Setup
 if SWIR_MODE:
-    led_1200 = PWM(13, freq=SWIR_FREQ, duty_u16=0)
-    led_1450 = PWM(14, freq=SWIR_FREQ, duty_u16=0)
-    led_1650 = PWM(15, freq=SWIR_FREQ, duty_u16=0)
+    gate = SwirGate(pins=(16, 17, 18), fps=170)
 else:
     led_red = PWM(16, freq=100, duty_u16=0)
     led_blue = PWM(17, freq=100, duty_u16=0)
@@ -21,9 +19,7 @@ else:
 
 def all_leds_off():
     if SWIR_MODE:
-        led_1200.duty_u16(0)
-        led_1450.duty_u16(0)
-        led_1650.duty_u16(0)
+        gate.off()
     else:
         led_red.duty_u16(0)
         led_blue.duty_u16(0)
@@ -51,23 +47,20 @@ display = DisplayEngine(
 )
 
 async def sync_leds():
+    last_state = None
+
     while True:
         if display.running_profile is None:
             if SWIR_MODE:
-                if display.swir1200_led_on:
-                    led_1200.duty_u16(display.swir1200_duty)
-                else:
-                    led_1200.duty_u16(0)
+                state = (
+                    display.swir1200_duty if display.swir1200_led_on else 0,
+                    display.swir1450_duty if display.swir1450_led_on else 0,
+                    display.swir1650_duty if display.swir1650_led_on else 0,
+                )
 
-                if display.swir1450_led_on:
-                    led_1450.duty_u16(display.swir1450_duty)
-                else:
-                    led_1450.duty_u16(0)
-
-                if display.swir1650_led_on:
-                    led_1650.duty_u16(display.swir1650_duty)
-                else:
-                    led_1650.duty_u16(0)
+                if state != last_state:
+                    gate.apply_duty(state)
+                    last_state = state
             else:
                 if display.red_led_on:
                     led_red.duty_u16(convert_duty(display.red_duty_percent))
