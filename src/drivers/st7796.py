@@ -20,6 +20,7 @@ _WRDISBV =  const(0x51) # Write display brightness
 class ST7796:
     WIDTH =  const(480)
     HEIGHT = const(320)
+    BYTES_PER_PIXEL = const(2)
     
     def __init__(
             self,
@@ -27,12 +28,18 @@ class ST7796:
             cs_pin,
             dc_pin,
             rst_pin,
+            buf_size=51200
         ):
         # Initialize class variables
         self.spi = spi_instance
         self.cs = Pin(cs_pin, mode=Pin.OUT, value=0)
         self.dc = Pin(dc_pin, mode=Pin.OUT, value=1)
         self.rst = Pin(rst_pin, mode=Pin.OUT, value=0)
+
+        # Scratch buffer
+        self.screen_buf = bytearray(buf_size)
+        self.mem_view = memoryview(self.screen_buf)
+        self.slice = self.mem_view
 
         # Display initialization sequence
         self.hw_reset()
@@ -56,13 +63,9 @@ class ST7796:
         # Exit sleep
         self._write_cmd(_SLPOUT)
         sleep_ms(10)
-        
-        # Hard code a blank screen before turning on
-        buf = bytearray(ST7796.WIDTH * 20 * 2)
-        fbuf = framebuf.FrameBuffer(buf, ST7796.WIDTH, 20, framebuf.RGB565)
-        fbuf.fill(0x00)
-        for n in range(ST7796.HEIGHT // 20):
-            self.render(0, n*20, ST7796.WIDTH, 20, fbuf)
+
+        # Clear display before turning on
+        self._clear()
         
         # Turn on display
         self._write_cmd(_DISPON)
@@ -106,6 +109,30 @@ class ST7796:
         # Send frame buffer
         self._write_cmd(_RAMWR)
         self._write_data(buf)
+
+    # Sets up a slice of screen_buf
+    def set_slice(self, width, height):
+        mem_requested = width * height * ST7796.BYTES_PER_PIXEL
+
+        if mem_requested > len(self.screen_buf):
+            raise ValueError("Requested slice exceeds scratch buffer size")
+        
+        self.slice = self.mem_view[:mem_requested]
+        return self.slice
+
+    # chunk_lines needs to be factor of 320 (for now) or WEIRD things happen
+    def _clear(self, chunk_lines=40):
+        self.set_slice(ST7796.WIDTH, chunk_lines)
+        fbuf = framebuf.FrameBuffer(
+            self.slice,
+            ST7796.WIDTH, chunk_lines,
+            framebuf.RGB565
+        )
+
+        fbuf.fill(0x00)
+
+        for n in range(ST7796.HEIGHT // chunk_lines):
+            self.render(0, n*chunk_lines, ST7796.WIDTH, chunk_lines, fbuf)
 
     def _write_cmd(self, cmd):
         self.dc.low()
@@ -173,10 +200,14 @@ if __name__ == "__main__":
     colors = (black, red, green, blue, white)
 
     # chunk_lines needs to perfectly divide 320
-    chunk_lines = 20
+    chunk_lines = 40
 
-    buf = bytearray(ST7796.WIDTH * chunk_lines * 2)
-    fbuf = framebuf.FrameBuffer(buf, ST7796.WIDTH, chunk_lines, framebuf.RGB565)
+    lcd_driver.set_slice(ST7796.WIDTH, chunk_lines)
+    fbuf = framebuf.FrameBuffer(
+        lcd_driver.slice,
+        ST7796.WIDTH, chunk_lines,
+        framebuf.RGB565
+    )
 
     # The loop takes a little longer than 1 second to execute
     # (Filling the pixel buffer and rendering takes some time)

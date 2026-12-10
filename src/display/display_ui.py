@@ -11,6 +11,7 @@ class Button:
         ):
         # Assigns class instances
         self.display = Display
+        self.lcd = Display.lcd
 
         # Absolute coordinates of the button
         self.x1 = x
@@ -26,8 +27,14 @@ class Button:
         self.text_color = text_color
 
     def draw(self):
-        buf = bytearray(self.width * self.height * 2)
-        fbuf = framebuf.FrameBuffer(buf, self.width, self.height, framebuf.RGB565)
+        lcd = self.lcd
+
+        lcd.set_slice(self.width, self.height)
+        fbuf = framebuf.FrameBuffer(
+            lcd.slice,
+            self.width, self.height,
+            framebuf.RGB565
+        )
 
         fbuf.rect(0, 0, self.width, self.height, self.color, True)
 
@@ -36,7 +43,7 @@ class Button:
             y_text = (self.height - 8) // 2
             fbuf.text(self.text, x_text, y_text, self.text_color)
 
-        self.display.lcd.render(self.x1, self.y1, self.width, self.height, fbuf)
+        lcd.render(self.x1, self.y1, self.width, self.height, fbuf)
     
     # Checks if button is pressed
     def is_pressed(self, touch_data):
@@ -60,21 +67,28 @@ class Display:
         self.lcd = lcd_driver
     
     def text(self, text, x, y, text_color, bg_color):
+        lcd = self.lcd
         width = len(text) * 8
         height = 8
         
-        buf = bytearray(width * height * 2)
-        fbuf = framebuf.FrameBuffer(buf, width, height, framebuf.RGB565)
+        lcd.set_slice(width, height)
+        fbuf = framebuf.FrameBuffer(lcd.slice, width, height, framebuf.RGB565)
         
         fbuf.rect(0, 0, width, height, bg_color, True)
         fbuf.text(text, 0, 0, text_color)
 
         self.lcd.render(x, y, width, height, fbuf)
 
-    def fill_screen(self, color, chunk_lines=20):
+    def fill_screen(self, color, chunk_lines=40):
+        lcd = self.lcd
+
         # Create the frame buffer
-        buf = bytearray(self.lcd.WIDTH * chunk_lines * 2)
-        fbuf = framebuf.FrameBuffer(buf, self.lcd.WIDTH, chunk_lines, framebuf.RGB565)
+        lcd.set_slice(lcd.WIDTH, chunk_lines)
+        fbuf = framebuf.FrameBuffer(
+            lcd.slice,
+            self.lcd.WIDTH, chunk_lines,
+            framebuf.RGB565
+        )
 
         # Set the chunk color
         fbuf.fill(color)
@@ -85,9 +99,15 @@ class Display:
             self.lcd.render(0, n*chunk_lines, self.lcd.WIDTH, chunk_lines, fbuf)
     
     def fill_area(self, x, y, width, height, color, chunk_lines = 20):
+        lcd = self.lcd
+
         # Create the frame buffer
-        buf = bytearray(width * chunk_lines * 2)
-        fbuf = framebuf.FrameBuffer(buf, width, chunk_lines, framebuf.RGB565)
+        lcd.set_slice(width, chunk_lines)
+        fbuf = framebuf.FrameBuffer(
+            lcd.slice,
+            width, chunk_lines,
+            framebuf.RGB565
+        )
         
         # Set the chunk color
         fbuf.fill(color)
