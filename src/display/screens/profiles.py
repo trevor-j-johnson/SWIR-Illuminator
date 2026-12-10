@@ -46,13 +46,13 @@ class ProfileRunningScreen(Screen):
         app.running_profile = None
 
     def build(self):
-        self.cancel_btn = self.button(180, 130, 120, 60, text="Cancel")
+        self.cancel_btn = self.button(180, 200, 120, 60, text="Cancel")
 
     def draw_content(self):
         app = self.app
 
         self.lcd.text(
-            f"Running profile: {app.running_profile}", 160, 266,
+            f"Running profile: {app.running_profile}", 110, 120,
             app.TEAL_BLUE, app.DARK_SLATE_BLUE
         )
 
