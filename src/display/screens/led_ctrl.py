@@ -19,7 +19,7 @@ class LedCtrlScreen(Screen):
         else:
             btn_color, txt_color = app.LIGHT_GRAY, led_color
         
-        return self.button(x, y, 210, 120, label, btn_color, txt_color)
+        return self.button(x, y, 210, 120, btn_color, label, txt_color)
 
     def build(self):
         self.btns = {

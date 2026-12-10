@@ -6,11 +6,11 @@ class HomeScreen(Screen):
 
     def build(self):
         self.btns = (
-            (self.button(40, 30, 195, 120, "LED Control"), "led_ctrl"),
-            (self.button(245, 30, 195, 120, "PWM Control"), "pwm_ctrl"),
-            (self.button(40, 160, 195, 120, "Camera View"), "cam_view"),
-            # (self.button(245, 160, 195, 120, "Histogram"), "histogram"),
-            (self.button(245, 160, 195, 120, "Profiles"), "profiles"),
+            (self.button(40, 30, 195, 120, text="LED Control"), "led_ctrl"),
+            (self.button(245, 30, 195, 120, text="PWM Control"), "pwm_ctrl"),
+            (self.button(40, 160, 195, 120, text="Camera View"), "cam_view"),
+            # (self.button(245, 160, 195, 120, text="Histogram"), "histogram"),
+            (self.button(245, 160, 195, 120, text="Profiles"), "profiles"),
         )
 
     def draw_content(self):
