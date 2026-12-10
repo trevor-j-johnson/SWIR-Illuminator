@@ -6,7 +6,7 @@ import profiles
 import asyncio
 
 SWIR_MODE = True
-SWIR_FREQ = 850
+SWIR_FREQ = 34
 
 # LED Setup
 if SWIR_MODE:

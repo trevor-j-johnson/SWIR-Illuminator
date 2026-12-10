@@ -106,7 +106,7 @@ class DisplayEngine:
         self.debounce()
 
         # SWIR parameters
-        self.SWIR_DUTY = 4456
+        self.SWIR_DUTY = 111
         
         # Set up the LED states
         self.led_on = False         # TODO: Find a use for this
